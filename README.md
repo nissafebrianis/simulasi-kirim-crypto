@@ -4,16 +4,16 @@ Simulasi interaktif 10 langkah untuk belajar keamanan transaksi crypto tanpa ris
 
 ## Fitur
 
-- **Deposit Rupiah** — Pilih sumber dana, hitung biaya admin, konfirmasi deposit
-- **Beli Crypto** — Pilih aset (BTC, ETH, SOL, USDT, USDC) atau meme coin berisiko
-- **Coin vs Token** — Quiz interaktif untuk membedakan coin dan token
-- **Risk Check** — Pemeriksaan risiko sebelum membeli aset
-- **Cold Wallet** — Belajar self-custody, receive address, copy address
-- **Withdrawal** — Kirim crypto dari exchange ke cold wallet dengan checklist keamanan
-- **Test Transaction** — Kirim nominal kecil dulu sebelum mengirim seluruh aset
-- **Salah Address** — Simulasi apa yang terjadi kalau 1 karakter address salah
-- **Salah Network** — Simulasi apa yang terjadi kalau jaringan tidak cocok
-- **Kembali ke Rupiah** — Jual crypto, withdraw rupiah ke bank/e-wallet
+- **Deposit Rupiah**: Pilih sumber dana, hitung biaya admin, konfirmasi deposit
+- **Beli Crypto**: Pilih aset (BTC, ETH, SOL, USDT, USDC) atau meme coin berisiko
+- **Coin vs Token**: Quiz interaktif untuk membedakan coin dan token
+- **Risk Check**: Pemeriksaan risiko sebelum membeli aset
+- **Cold Wallet** Belajar self-custody, receive address, copy address
+- **Withdrawal** Kirim crypto dari exchange ke cold wallet dengan checklist keamanan
+- **Test Transaction**: Kirim nominal kecil dulu sebelum mengirim seluruh aset
+- **Salah Address**: Simulasi apa yang terjadi kalau 1 karakter address salah
+- **Salah Network**: Simulasi apa yang terjadi kalau jaringan tidak cocok
+- **Kembali ke Rupiah**: Jual crypto, withdraw rupiah ke bank/e-wallet
 
 ## Cara Pakai
 
