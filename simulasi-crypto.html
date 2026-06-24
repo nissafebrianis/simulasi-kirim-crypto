@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Keamanan Transaksi Cryptocurrency</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#f3f4f6;--bg2:#e5e7eb;--surface:#ffffff;--surface-2:rgba(255,255,255,.88);--card:var(--surface);--text:#0f172a;--text2:#475569;--accent:#1e3a8a;--accent-2:#2563eb;--red:#dc2626;--amber:#64748b;--blue:#2563eb;--green:#2563eb;--border:#d1d5db;--shadow:0 10px 26px rgba(15,23,42,.08),0 1px 3px rgba(15,23,42,.04)}
+body{font-family:'Inter',sans-serif;background:
+linear-gradient(180deg, #ffffff 0%, var(--bg) 50%, #e5e7eb 100%);
+color:var(--text);line-height:1.6;min-height:100vh;position:relative;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;inset:auto;border-radius:999px;pointer-events:none;filter:blur(28px);opacity:.24;z-index:-1}
+body::before{width:280px;height:280px;top:-120px;left:-100px;background:rgba(37,99,235,.08)}
+body::after{width:240px;height:240px;right:-90px;bottom:10%;background:rgba(220,38,38,.06)}
+h1,h2,h3,h4{font-family:'Fraunces',serif;font-weight:600;line-height:1.25}
+.screen{display:none;max-width:860px;margin:0 auto;padding:92px 24px 96px;min-height:100vh;animation:fadeIn .45s cubic-bezier(.2,.8,.2,1)}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.module-label{display:inline-flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--accent);margin-bottom:12px;font-family:'Inter',sans-serif;font-weight:700;background:rgba(37,99,235,.08);padding:8px 12px;border-radius:999px;border:1px solid rgba(37,99,235,.12)}
+h1{font-size:clamp(28px,5vw,42px);margin-bottom:20px}
+h2{font-size:clamp(22px,4vw,32px);margin-bottom:16px}
+h3{font-size:clamp(18px,3vw,24px);margin-bottom:12px}
+p{margin-bottom:14px;color:var(--text);font-size:15px}
+em{font-style:italic;color:var(--accent)}
+strong{font-weight:600}
+.card{background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.9));border:1px solid rgba(209,213,219,.9);border-radius:18px;padding:24px;margin:16px 0;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.hero-banner{padding:28px;position:relative;overflow:hidden}
+.hero-banner::after{content:"";position:absolute;inset:-1px;background:linear-gradient(135deg, rgba(37,99,235,.10), transparent 45%, rgba(220,38,38,.08));pointer-events:none}
+.hero-banner__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;z-index:1}
+.hero-banner__item{background:rgba(255,255,255,.82);border:1px solid rgba(209,213,219,.9);border-radius:14px;padding:14px 16px}
+.hero-banner__item strong{display:block;font-size:16px;margin-bottom:4px}
+.hero-banner__item span{display:block;font-size:13px;color:var(--text2)}
+.hero-banner__item em{display:block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent-2);margin-bottom:8px}
+.section-heading{margin-top:10px;font-size:18px;font-weight:700;letter-spacing:.2px}
+.section-copy{margin-top:-4px;color:var(--text2)}
+.feature-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feature-list li{padding:12px 14px;border:1px solid rgba(209,213,219,.9);border-radius:12px;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.feature-list li::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:999px;background:var(--accent-2);box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+.network-switch{display:flex;gap:8px;flex-wrap:wrap}
+.network-pill{padding:10px 16px;border-radius:999px;border:1px solid rgba(209,213,219,.95);background:rgba(255,255,255,.92);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;transition:all .18s ease}
+.network-pill:hover{border-color:rgba(37,99,235,.45);box-shadow:0 8px 16px rgba(15,23,42,.06)}
+.network-pill.active{background:linear-gradient(135deg, var(--accent-2), var(--accent));color:#fff;border-color:transparent}
+.network-hint{margin-top:10px;font-size:13px;color:var(--text2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 28px;border:none;border-radius:999px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .18s ease;box-shadow:0 10px 22px rgba(15,23,42,.08)}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg, var(--accent-2), var(--accent));color:#fff}.btn-primary:hover{background:linear-gradient(135deg, #1d4ed8, #1e3a8a)}
+.btn-secondary{background:rgba(255,255,255,.92);color:var(--text);border:1px solid rgba(209,213,219,.95)}.btn-secondary:hover{background:#fff}
+.btn-danger{background:linear-gradient(135deg, var(--red), #991b1b);color:#fff}.btn-danger:hover{background:linear-gradient(135deg, #dc2626, #7f1d1d)}
+.btn-warning{background:linear-gradient(135deg, #64748b, #334155);color:#fff}.btn-warning:hover{background:linear-gradient(135deg, #475569, #0f172a)}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-group{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.alert{padding:16px 20px;border-radius:14px;margin:16px 0;font-size:14px;border:1px solid transparent;border-left:5px solid;box-shadow:0 8px 24px rgba(24,24,21,.05)}
+.alert-red{background:linear-gradient(180deg, #fff7f7, #fff1f1);border-color:#fca5a5;color:#991b1b}
+.alert-green{background:linear-gradient(180deg, #f8fbff, #eef4ff);border-color:#bfdbfe;color:#1d4ed8}
+.alert-amber{background:linear-gradient(180deg, #f8fafc, #eef2f7);border-color:#cbd5e1;color:#334155}
+.alert-blue{background:linear-gradient(180deg, #f2f7ff, #ecf3ff);border-color:#bfdbfe;color:#1d4ed8}
+.topbar{position:fixed;top:12px;left:12px;right:12px;max-width:940px;margin:0 auto;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid rgba(209,213,219,.92);border-radius:18px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;z-index:100;font-size:13px;box-shadow:0 10px 22px rgba(15,23,42,.06)}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.score-badge{padding:5px 11px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.2px}
+.score-safe{background:#dbeafe;color:#1d4ed8}.score-warn{background:#e2e8f0;color:#334155}.score-danger{background:#fecaca;color:#991b1b}
+.progress-bar{width:130px;height:8px;background:rgba(209,213,219,.8);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg, var(--accent-2), var(--accent));transition:width .35s ease;border-radius:999px}
+.option-card{background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.88));border:1px solid rgba(209,213,219,.95);border-radius:16px;padding:16px 20px;margin:10px 0;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.option-card:hover{border-color:rgba(37,99,235,.45);box-shadow:0 14px 28px rgba(15,23,42,.08);transform:translateY(-1px)}
+.option-card.selected{border-color:var(--accent-2);background:linear-gradient(180deg, #eff6ff, #f8fafc);box-shadow:0 16px 30px rgba(37,99,235,.10)}
+.option-card .opt-title{font-weight:600;font-size:15px;margin-bottom:4px}
+.option-card .opt-desc{font-size:13px;color:var(--text2)}
+.network-note{margin-top:8px;font-size:12px;font-weight:600;color:var(--accent)}
+.red-flag{color:var(--red);font-weight:600;font-size:12px;margin-top:4px}
+.checklist{list-style:none;margin:16px 0}
+.checklist li{padding:10px 0;border-bottom:1px solid rgba(209,213,219,.9);display:flex;align-items:flex-start;gap:10px;font-size:14px}
+.checklist input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;margin-top:2px}
+.addr-display{font-family:'Courier New',monospace;background:linear-gradient(180deg, #f8fafc, #eef2f7);border:1px solid rgba(209,213,219,.95);padding:14px 18px;border-radius:14px;font-size:13px;word-break:break-all;margin:12px 0;line-height:1.7;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.addr-display .highlight{color:var(--red);font-weight:700;background:#fee2e2;padding:0 2px;border-radius:3px}
+.addr-display .match{color:var(--green)}
+.stat-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.stat-row:last-child{border:none}
+.form-group{margin:14px 0}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.form-group input,.form-group select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;background:var(--card)}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent)}
+.table{width:100%;border-collapse:collapse;margin:12px 0}
+.table th,.table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px}
+.table th{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--text2)}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.tag-registered{background:#dbeafe;color:#1d4ed8}
+.tag-unverified{background:#e2e8f0;color:#334155}
+.tag-danger{background:#fecaca;color:#991b1b}
+.network-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:var(--bg2);margin:2px;color:var(--text)}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+.flow-arrow{text-align:center;font-size:24px;color:var(--text2);margin:8px 0}
+.scenario-box{background:#fafafa;border:2px dashed var(--border);border-radius:12px;padding:24px;margin:20px 0}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none}
+.quiz-option{padding:12px 16px;border:1px solid var(--border);border-radius:8px;margin:8px 0;cursor:pointer;transition:all .2s;font-size:14px}
+.quiz-option:hover{border-color:var(--accent);background:#f8f7f5}
+.quiz-option.correct{border-color:var(--green);background:#f0fdf4}
+.quiz-option.wrong{border-color:var(--red);background:#fef2f2}
+.quiz-option.disabled{pointer-events:none;opacity:.6}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:200;animation:slideUp .3s ease;display:none}
+.toast.show{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.screen::-webkit-scrollbar{width:6px}.screen::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:720px){.hero-banner__grid,.feature-list{grid-template-columns:1fr}}
+@media(max-width:600px){.screen{padding:84px 16px 60px}.topbar{padding:10px 14px;flex-wrap:wrap;gap:8px;left:8px;right:8px;top:8px}.btn-group{flex-direction:column}.topbar-left,.topbar-right{width:100%;justify-content:space-between}.progress-bar{width:100%}}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar" style="display:none">
+  <div class="topbar-left">
+    <span style="font-family:'Fraunces',serif;font-weight:700;font-size:15px">Simulasi Crypto</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="topbar-right">
+    <span id="screenLabel" style="font-size:12px;color:var(--text2)"></span>
+    <span class="score-badge score-safe" id="safetyBadge">🛡️ 0</span>
+    <span class="score-badge score-danger" id="riskBadge">⚠️ 0</span>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="screenContainer">
+
+<!-- SCREEN 1: PEMBUKA -->
+<div class="screen active" id="s1">
+  <div class="module-label">Simulasi Interaktif</div>
+  <h1>Belajar Crypto Tanpa<br>Kehilangan <em>Uang Asli</em></h1>
+  <p>Di dunia nyata, salah kirim crypto bisa berarti aset hilang permanen. Di simulasi ini, kamu akan belajar:</p>
+  <div class="card hero-banner">
+    <div class="hero-banner__grid">
+      <div class="hero-banner__item">
+        <em>Ringkasan</em>
+        <strong>10 langkah</strong>
+        <span>Dari deposit sampai withdraw rupiah.</span>
+      </div>
+      <div class="hero-banner__item">
+        <em>Ringkasan</em>
+        <strong>Fokus utama</strong>
+        <span>Address, network, dan self-custody.</span>
+      </div>
+      <div class="hero-banner__item">
+        <em>Ringkasan</em>
+        <strong>Mode aman</strong>
+        <span>Belajar tanpa risiko uang asli.</span>
+      </div>
+    </div>
+  </div>
+  <h3 class="section-heading">Apa yang akan kamu pelajari</h3>
+  <p class="section-copy">Simulasi ini dibuat supaya orang tahu langkah-langkahnya dari awal sampai akhir, sebelum pegang uang asli.</p>
+  <div class="card">
+    <ul class="feature-list">
+      <li>Cara deposit rupiah ke exchange</li>
+      <li>Cara membeli crypto</li>
+      <li>Membedakan <em>coin</em> dan <em>token</em></li>
+      <li>Mengenali meme coin berisiko</li>
+      <li>Mengirim crypto ke cold wallet</li>
+      <li>Mengecek address dan network</li>
+      <li>Menarik aset kembali ke rupiah</li>
+    </ul>
+  </div>
+  <div style="margin-top:24px">
+    <button class="btn btn-primary" onclick="goScreen(2)">Mulai Simulasi →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: PILIH SUMBER DANA -->
+<div class="screen" id="s2">
+  <div class="module-label">Langkah 1 dari 10</div>
+  <h2>Pilih Sumber Dana</h2>
+  <p>Kamu punya <strong>Rp1.000.000</strong> dana simulasi. Pilih dari mana kamu ingin deposit ke exchange.</p>
+  <div class="card" style="padding:16px">
+    <div class="stat-row"><span>Saldo awal</span><span><strong>Rp1.000.000</strong></span></div>
+  </div>
+  <div class="option-card" onclick="selectSource(this,1)" id="src1">
+    <div class="opt-title">🏦 Bank Cakrawala Asia</div>
+    <div class="opt-desc">Biaya admin: Rp2.500 · Estimasi: 1–5 menit</div>
+  </div>
+  <div class="option-card" onclick="selectSource(this,2)" id="src2">
+    <div class="opt-title">🏦 Bank Rakyat Semesta</div>
+    <div class="opt-desc">Biaya admin: Rp0 · Estimasi: 5–10 menit</div>
+  </div>
+  <div class="option-card" onclick="selectSource(this,3)" id="src3">
+    <div class="opt-title">🏦 Bank Mandiri Nusantara</div>
+    <div class="opt-desc">Biaya admin: Rp1.000 · Estimasi: 1–5 menit</div>
+  </div>
+  <div class="option-card" onclick="selectSource(this,4)" id="src4">
+    <div class="opt-title">💳 GoDompet</div>
+    <div class="opt-desc">Biaya admin: Rp1.500 · Estimasi: instan</div>
+  </div>
+  <div class="option-card" onclick="selectSource(this,5)" id="src5">
+    <div class="opt-title">💳 DanaKita</div>
+    <div class="opt-desc">Biaya admin: Rp1.000 · Estimasi: instan</div>
+  </div>
+  <div id="sourceFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-primary" id="btnSourceNext" disabled onclick="goScreen(3)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: PILIH EXCHANGE -->
+<div class="screen" id="s3">
+  <div class="module-label">Langkah 2 dari 10</div>
+  <h2>Pilih Exchange</h2>
+  <p>Pilih platform exchange tempat kamu akan membeli crypto.</p>
+  <div class="option-card" onclick="selectExchange(this,'safe1')" id="ex1">
+    <div class="opt-title">BursaKripto Nusantara <span class="tag tag-registered">Terdaftar</span></div>
+    <div class="opt-desc">Deposit bank · Jual-beli crypto · Withdrawal crypto</div>
+  </div>
+  <div class="option-card" onclick="selectExchange(this,'safe2')" id="ex2">
+    <div class="opt-title">KoinKita <span class="tag tag-registered">Terdaftar</span></div>
+    <div class="opt-desc">Deposit e-wallet · Jual-beli crypto · Withdrawal crypto</div>
+  </div>
+  <div class="option-card" onclick="selectExchange(this,'risky')" id="ex3">
+    <div class="opt-title">AsetX <span class="tag tag-unverified">Belum Jelas</span></div>
+    <div class="opt-desc">Bonus deposit 20% · Withdrawal terbatas</div>
+  </div>
+  <div id="exchangeFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(2)">← Kembali</button>
+    <button class="btn btn-primary" id="btnExNext" disabled onclick="goScreen(4)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: DEPOSIT RUPIAH -->
+<div class="screen" id="s4">
+  <div class="module-label">Langkah 3 dari 10</div>
+  <h2>Deposit Rupiah ke Exchange</h2>
+  <div class="card">
+    <div class="stat-row"><span>Exchange</span><span id="depExchange">BursaKripto Nusantara</span></div>
+    <div class="stat-row"><span>Metode</span><span id="depMethod">Bank Cakrawala Asia</span></div>
+    <div class="stat-row"><span>No. Virtual Account</span><span style="font-family:monospace">8808 1234 5678 9012</span></div>
+    <div class="stat-row"><span>Nama Tujuan</span><span>PT BursaKripto Nusantara</span></div>
+  </div>
+  <div class="form-group">
+    <label>Jumlah Deposit (Rp)</label>
+    <input type="number" id="depAmount" min="10000" max="1000000" placeholder="Contoh: 500000" oninput="calcDeposit()">
+  </div>
+  <div class="card" id="depCalc" style="display:none">
+    <div class="stat-row"><span>Jumlah Deposit</span><span id="depShow">Rp0</span></div>
+    <div class="stat-row"><span>Biaya Admin</span><span id="depFee">Rp0</span></div>
+    <div class="stat-row"><span>Total Dibayar</span><strong id="depTotal">Rp0</strong></div>
+  </div>
+  <div id="depFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(3)">← Kembali</button>
+    <button class="btn btn-primary" id="btnDepConfirm" disabled onclick="confirmDeposit()">Konfirmasi Deposit</button>
+  </div>
+</div>
+
+<!-- SCREEN 5: SALDO EXCHANGE -->
+<div class="screen" id="s5">
+  <div class="module-label">Langkah 3 selesai</div>
+  <h2>Saldo di Exchange</h2>
+  <p>Uangmu sudah masuk ke exchange. Kamu belum membeli crypto apa pun.</p>
+  <div class="card">
+    <div class="stat-row"><span>Saldo Rupiah</span><strong id="saldRupiah">Rp500.000</strong></div>
+    <div class="stat-row"><span>Saldo Crypto</span><span style="color:var(--text2)">Kosong</span></div>
+    <div class="stat-row"><span>Safety Score</span><span id="s5Safety">0</span></div>
+    <div class="stat-row"><span>Risk Alert</span><span id="s5Risk">0</span></div>
+  </div>
+  <div class="alert alert-blue">💡 <strong>Catatan:</strong> Selama aset masih berupa rupiah, kamu belum terpapar risiko crypto. Risiko dimulai saat kamu membeli aset digital.</div>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="goScreen(6)">Lanjut ke Pasar Crypto →</button>
+  </div>
+</div>
+
+<!-- SCREEN 6: COIN VS TOKEN -->
+<div class="screen" id="s6">
+  <div class="module-label">Mini Materi</div>
+  <h2>Coin dan Token <em>Itu Beda</em></h2>
+  <div class="card">
+    <h3>🪙 Coin</h3>
+    <p>Aset yang berjalan di <strong>blockchain miliknya sendiri</strong>.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <span class="network-badge">BTC → Bitcoin</span>
+      <span class="network-badge">ETH → Ethereum</span>
+      <span class="network-badge">SOL → Solana</span>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🪙 Token</h3>
+    <p>Aset yang dibuat di atas <strong>blockchain yang sudah ada</strong>.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <span class="network-badge">USDT → Ethereum / Solana</span>
+      <span class="network-badge">USDC → Ethereum / Solana</span>
+      <span class="network-badge">Token lain → ikut jaringan asalnya</span>
+    </div>
+  </div>
+  <div class="alert alert-amber">⚠️ Satu aset bisa tersedia di beberapa network. Untuk simulasi ini, fokuskan diri ke BTC, SOL, dan ETH saat memilih jaringan. Alamat dan network harus sesuai.</div>
+  <hr class="divider">
+  <h3>🧪 Aktivitas: Kelompokkan Aset Ini</h3>
+  <p>Klik aset-aset di bawah, lalu pilih apakah ia <strong>Coin</strong> atau <strong>Token</strong>:</p>
+  <div id="quiz6" style="margin:16px 0"></div>
+  <div id="quiz6Result"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(5)">← Kembali</button>
+    <button class="btn btn-primary" id="btn6Next" disabled onclick="goScreen(7)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 7: PILIH ASET CRYPTO -->
+<div class="screen" id="s7">
+  <div class="module-label">Langkah 4 dari 10</div>
+  <h2>Pilih Aset Crypto</h2>
+  <p>Saldo rupiahmu: <strong id="s7Saldo">Rp500.000</strong></p>
+  <h3 style="margin-top:20px">Aset Stabil dan Besar</h3>
+  <div class="option-card" onclick="selectAsset(this,'BTC',false)">
+    <div class="opt-title">Bitcoin (BTC)</div>
+    <div class="opt-desc">Aset crypto paling dikenal. Sangat volatil, bukan tanpa risiko.</div>
+    <div class="network-note">Jaringan: Bitcoin</div>
+  </div>
+  <div class="option-card" onclick="selectAsset(this,'ETH',false)">
+    <div class="opt-title">Ether (ETH)</div>
+    <div class="opt-desc">Aset utama jaringan Ethereum, digunakan untuk transaksi dan gas fee.</div>
+    <div class="network-note">Jaringan: Ethereum</div>
+  </div>
+  <div class="option-card" onclick="selectAsset(this,'SOL',false)">
+    <div class="opt-title">Solana (SOL)</div>
+    <div class="opt-desc">Aset utama jaringan Solana, biaya transaksi relatif kecil, tetap volatil.</div>
+    <div class="network-note">Jaringan: Solana</div>
+  </div>
+  <div class="option-card" onclick="selectAsset(this,'USDT',false)">
+    <div class="opt-title">Tether (USDT)</div>
+    <div class="opt-desc">Stablecoin yang mengikuti dolar AS. Punya risiko penerbit, regulasi, dan jaringan.</div>
+    <div class="network-note">Jaringan: Ethereum</div>
+  </div>
+  <div class="option-card" onclick="selectAsset(this,'USDC',false)">
+    <div class="opt-title">USD Coin (USDC)</div>
+    <div class="opt-desc">Stablecoin yang mengikuti dolar AS. Perlu memahami risiko penerbit dan jaringan.</div>
+    <div class="network-note">Jaringan: Ethereum</div>
+  </div>
+  <h3 style="margin-top:20px;color:var(--red)">Meme Coin Fiktif (Simulasi Risiko)</h3>
+  <div class="option-card" onclick="selectAsset(this,'CumiGame',true)" style="border-color:#fecaca">
+    <div class="opt-title">CumiGame 2.0 🦑</div>
+    <div class="opt-desc">"Naik 1000% dalam 24 jam"</div>
+    <div class="red-flag">🚩 Tidak bisa dijual · Developer anonim · Website penuh typo</div>
+    <div class="network-note">Jaringan: Solana</div>
+  </div>
+  <div class="option-card" onclick="selectAsset(this,'MoonSafeX',true)" style="border-color:#fecaca">
+    <div class="opt-title">MoonSafeX 🌙</div>
+    <div class="opt-desc">"Pasti aman, pasti naik"</div>
+    <div class="red-flag">🚩 Pajak transaksi 25% · Liquidity lock tidak bisa diverifikasi · Promosi influencer berlebihan</div>
+    <div class="network-note">Jaringan: Ethereum</div>
+  </div>
+  <div class="option-card" onclick="selectAsset(this,'FrogRocket',true)" style="border-color:#fecaca">
+    <div class="opt-title">FrogRocket Inu 🐸</div>
+    <div class="opt-desc">"Next 100x gem"</div>
+    <div class="red-flag">🚩 Top 10 wallet pegang 85% supply · Volume kecil · Komunitas penuh spam</div>
+    <div class="network-note">Jaringan: Solana</div>
+  </div>
+  <div class="option-card" onclick="selectAsset(this,'BabyRaja',true)" style="border-color:#fecaca">
+    <div class="opt-title">BabyRajaCoin 👶</div>
+    <div class="opt-desc">"Presale khusus hari ini"</div>
+    <div class="red-flag">🚩 Countdown palsu · Roadmap tidak jelas · Tidak ada produk nyata</div>
+    <div class="network-note">Jaringan: Ethereum</div>
+  </div>
+  <div id="assetFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(6)">← Kembali</button>
+    <button class="btn btn-primary" id="btnAssetNext" disabled onclick="goScreen(8)">Pilih & Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 8: RISK CHECK -->
+<div class="screen" id="s8">
+  <div class="module-label">Langkah 4b — Pemeriksaan Risiko</div>
+  <h2>Risk Check <em>Sebelum Membeli</em></h2>
+  <div class="card" id="riskyAssetBox" style="display:none">
+    <p style="font-weight:600" id="riskyAssetName">CumiGame 2.0 naik 1000% dalam 24 jam.</p>
+    <p>Apa yang harus kamu cek sebelum membeli?</p>
+    <div class="quiz-option" onclick="quizRisk(this,'A',false)">A. Apakah bisa dijual kembali</div>
+    <div class="quiz-option" onclick="quizRisk(this,'B',false)">B. Siapa developer-nya</div>
+    <div class="quiz-option" onclick="quizRisk(this,'C',false)">C. Apakah liquidity terkunci dan bisa diverifikasi</div>
+    <div class="quiz-option" onclick="quizRisk(this,'D',false)">D. Distribusi holder</div>
+    <div class="quiz-option" onclick="quizRisk(this,'E',true)">E. Semua benar</div>
+  </div>
+  <div class="card" id="safeAssetBox" style="display:none">
+    <p style="font-weight:600">Sebelum membeli <span id="safeAssetName">ETH</span>, apa risiko utama aset ini?</p>
+    <div class="quiz-option" onclick="quizRiskSafe(this,'A',true)">A. Harga bisa naik turun tajam</div>
+    <div class="quiz-option" onclick="quizRiskSafe(this,'B',false)">B. Aset ini pasti aman karena terkenal</div>
+    <div class="quiz-option" onclick="quizRiskSafe(this,'C',false)">C. Tidak ada risiko jika dibeli di exchange</div>
+    <div class="quiz-option" onclick="quizRiskSafe(this,'D',false)">D. Kalau rugi, exchange wajib mengganti</div>
+  </div>
+  <div id="riskCheckFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(7)">← Kembali</button>
+    <button class="btn btn-primary" id="btnRiskNext" disabled onclick="goScreen(9)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 9: SIMULASI BELI -->
+<div class="screen" id="s9">
+  <div class="module-label">Langkah 5 dari 10</div>
+  <h2>Beli <em id="buyAssetLabel">ETH</em></h2>
+  <p>Harga simulasi: <strong id="buyPrice">Rp60.000.000</strong> per <span id="buySymbol">ETH</span></p>
+  <div class="card" style="padding:16px">
+    <div class="stat-row"><span>Asset</span><span id="buyAssetMeta">ETH</span></div>
+    <div class="stat-row"><span>Jaringan</span><span id="buyNetwork">Ethereum</span></div>
+  </div>
+  <p>Saldo tersedia: <strong id="buySaldo">Rp500.000</strong></p>
+  <div class="form-group">
+    <label>Jumlah beli (Rp)</label>
+    <input type="number" id="buyAmount" min="10000" oninput="calcBuy()">
+  </div>
+  <div class="card" id="buyCalc" style="display:none">
+    <div class="stat-row"><span>Jumlah beli</span><span id="buyShow">Rp0</span></div>
+    <div class="stat-row"><span>Estimasi diterima</span><span id="buyEst">0</span></div>
+    <div class="stat-row"><span>Biaya transaksi</span><span id="buyFee">Rp1.500</span></div>
+    <div class="stat-row"><span>Total</span><strong id="buyTotal">Rp0</strong></div>
+  </div>
+  <div id="buyFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(8)">← Cek Risiko Lagi</button>
+    <button class="btn btn-primary" id="btnBuy" disabled onclick="confirmBuy()">Beli</button>
+  </div>
+</div>
+
+<!-- SCREEN 10: MATERI COLD WALLET -->
+<div class="screen" id="s10">
+  <div class="module-label">Mini Materi</div>
+  <h2>Cold Wallet: <em>Self-Custody</em></h2>
+  <p>Cold wallet menyimpan <strong>private key secara offline</strong>. Cocok untuk penyimpanan jangka panjang.</p>
+  <div class="card" style="padding:16px">
+    <div class="stat-row"><span>Asset yang sedang kamu pegang</span><span id="cwPreviewAsset">ETH</span></div>
+    <div class="stat-row"><span>Jaringan yang dipakai</span><span id="cwPreviewNetwork">Ethereum</span></div>
+  </div>
+  <div class="card">
+    <h3>✅ Kelebihan</h3>
+    <ul style="padding-left:20px;font-size:14px">
+      <li>Private key tidak disimpan di exchange</li>
+      <li>Lebih aman dari risiko exchange diretas</li>
+      <li>Cocok untuk aset yang tidak sering diperdagangkan</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>⚠️ Kekurangan</h3>
+    <ul style="padding-left:20px;font-size:14px">
+      <li>Jika seed phrase hilang, akses hilang permanen</li>
+      <li>Jika seed phrase dibocorkan, aset bisa dicuri</li>
+      <li>Jika salah kirim address/network, aset bisa hilang</li>
+      <li>Lebih ribet untuk pemula</li>
+    </ul>
+  </div>
+  <div class="alert alert-red">🔒 <strong>Aturan Emas:</strong> Seed phrase <em>tidak boleh</em> diketik di website, dikirim ke siapa pun, disimpan di cloud, atau difoto.</div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(9)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goScreen(11)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 11: BUKA COLD WALLET -->
+<div class="screen" id="s11">
+  <div class="module-label">Langkah 6 dari 10</div>
+  <h2>Cold Wallet — <em>Receive Address</em></h2>
+  <div class="card">
+    <div class="stat-row"><span>Wallet Name</span><span>Tabungan Crypto Saya</span></div>
+    <div class="stat-row"><span>Asset</span><span id="cwAsset">ETH</span></div>
+    <div class="stat-row"><span>Network</span><span id="cwNetwork">Ethereum</span></div>
+  </div>
+  <h3 style="margin-top:16px">Receive Address</h3>
+  <div class="addr-display" id="cwAddress">0x8F3a29C1b04D9A72FfE8120a91B77c28Efa491B7</div>
+  <div class="btn-group">
+    <button class="btn btn-primary" id="btnCopyAddr" onclick="copyAddress()">📋 Copy Address</button>
+  </div>
+  <div id="copyFeedback"></div>
+  <div class="btn-group" style="margin-top:16px">
+    <button class="btn btn-secondary" onclick="goScreen(10)">← Kembali</button>
+    <button class="btn btn-warning" id="btn11Wrong" disabled onclick="goScreen(14)">Lihat kalau 1 huruf salah →</button>
+    <button class="btn btn-primary" id="btn11Next" disabled onclick="goScreen(12)">Lanjut ke Withdrawal →</button>
+  </div>
+</div>
+
+<!-- SCREEN 12: WITHDRAWAL FORM -->
+<div class="screen" id="s12">
+  <div class="module-label">Langkah 7 dari 10</div>
+  <h2>Withdrawal: Exchange → Cold Wallet</h2>
+  <div class="card">
+    <div class="stat-row"><span>Asset</span><span id="wdAsset">ETH</span></div>
+    <div class="stat-row"><span>Network benar</span><span id="wdRequiredNetwork">Ethereum</span></div>
+    <div class="stat-row"><span>Network dipilih</span><span id="wdChosenNetwork">Pilih jaringan</span></div>
+    <div class="stat-row"><span>Saldo tersedia</span><span id="wdBalance">0.005 ETH</span></div>
+  </div>
+  <div class="card" style="padding:16px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px">Pilih jaringan</div>
+    <div class="form-group" style="margin:0">
+      <select id="wdNetworkSelect" onchange="selectWithdrawNetwork(this.value)">
+        <option value="Bitcoin">Bitcoin (BTC)</option>
+        <option value="Solana">Solana (SOL)</option>
+        <option value="Ethereum">Ethereum (ETH)</option>
+      </select>
+    </div>
+    <div id="wdNetworkFeedback" class="network-hint">Pilih jaringan yang sesuai dengan asset. Kalau salah, tombol kirim tetap mati.</div>
+  </div>
+  <div class="form-group">
+    <label>Address Tujuan (paste dari cold wallet)</label>
+    <input type="text" id="wdAddress" placeholder="0x..." oninput="checkWdForm()">
+  </div>
+  <div class="form-group">
+    <label>Jumlah (<span id="wdUnit">ETH</span>)</label>
+    <input type="number" id="wdAmount" step="0.0001" min="0.0001" oninput="checkWdForm()">
+  </div>
+  <div class="card" id="wdCalc" style="display:none">
+    <div class="stat-row"><span>Jumlah</span><span id="wdAmtShow">0</span></div>
+    <div class="stat-row"><span>Biaya network</span><span id="wdNetFee">0.0002 ETH</span></div>
+    <div class="stat-row"><span>Estimasi diterima</span><strong id="wdReceive">0</strong></div>
+  </div>
+  <h3 style="margin-top:16px">Checklist Keamanan</h3>
+  <ul class="checklist">
+    <li><input type="checkbox" id="chk1" onchange="checkWdChecklist()"> Saya sudah mengecek 6 karakter awal address</li>
+    <li><input type="checkbox" id="chk2" onchange="checkWdChecklist()"> Saya sudah mengecek 6 karakter akhir address</li>
+    <li><input type="checkbox" id="chk3" onchange="checkWdChecklist()"> Network di exchange sama dengan network di wallet</li>
+    <li><input type="checkbox" id="chk4" onchange="checkWdChecklist()"> Transaksi crypto tidak bisa dibatalkan setelah terkirim</li>
+    <li><input type="checkbox" id="chk5" onchange="checkWdChecklist()"> Saya akan mengirim test transaction kecil dulu</li>
+  </ul>
+  <div id="wdFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(11)">← Kembali</button>
+    <button class="btn btn-primary" id="btnWdSend" disabled onclick="sendTestTransaction()">Kirim Test <span id="btnWdAsset">ETH</span></button>
+  </div>
+</div>
+
+<!-- SCREEN 13: TEST TRANSACTION -->
+<div class="screen" id="s13">
+  <div class="module-label">Langkah 7b — Test Transaction</div>
+  <h2>Test Transaction <em>Kecil</em></h2>
+  <div class="card">
+    <div class="stat-row"><span>Asset</span><span id="testAssetLabel">ETH</span></div>
+    <div class="stat-row"><span>Jaringan</span><span id="testNetworkLabel">Ethereum</span></div>
+    <div class="stat-row"><span>Jumlah test</span><span id="testAmtLabel">0.0005 ETH</span></div>
+    <div class="stat-row"><span>Biaya network</span><span id="testFeeLabel">0.0002 ETH</span></div>
+    <div class="stat-row"><span>Estimasi diterima</span><strong id="testReceiveLabel">0.0003 ETH</strong></div>
+  </div>
+  <div id="testTxStatus" class="alert alert-blue">📦 Transaksi sedang diproses...</div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(12)">← Kembali</button>
+    <button class="btn btn-primary" id="btnTestConfirm" onclick="confirmTestTx()">Lihat Status</button>
+  </div>
+</div>
+
+<!-- SCREEN 13b: TEST BERHASIL -->
+<div class="screen" id="s13b">
+  <div class="module-label">Test Transaction Berhasil</div>
+  <h2>✅ Test Berhasil!</h2>
+  <div class="alert alert-green">Test transaction berhasil. Address dan network sudah sesuai. Sekarang kamu boleh mengirim sisa aset.</div>
+  <div class="card">
+    <div class="stat-row"><span>Asset</span><span id="testOkAsset">ETH</span></div>
+    <div class="stat-row"><span>Network</span><span id="testOkNetwork">Ethereum</span></div>
+    <div class="stat-row"><span>Safety Score</span><strong style="color:var(--green)" id="s13bSafety">+15</strong></div>
+  </div>
+  <p style="font-size:13px;color:var(--text2)">Test transaction memang menambah biaya, tetapi bisa mencegah kehilangan dana yang lebih besar.</p>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="goScreen(16)">Kirim Sisa Aset →</button>
+  </div>
+</div>
+
+<!-- SCREEN 14: SALAH ADDRESS -->
+<div class="screen" id="s14">
+  <div class="module-label">Skenario Bahaya</div>
+  <h2>Skenario: <em>1 Huruf Salah</em></h2>
+  <p>Kamu sudah copy address dengan benar. Sekarang lihat apa yang terjadi kalau satu huruf diubah.</p>
+  <div class="card">
+    <h3>Address Benar ✅</h3>
+    <div class="addr-display" id="addrGood">0x8F3a29C1b04D9A72FfE8120a91B77c28Efa491<span class="match">B7</span></div>
+    <h3 style="margin-top:12px">Address Salah ❌</h3>
+    <div class="addr-display" id="addrBad">0x8F3a29C1b04D9A72FfE8120a91B77c28Efa491<span class="highlight">B8</span></div>
+  </div>
+  <p>Perbedaannya cuma satu karakter: dari <strong>7</strong> ke <strong>8</strong>. Di crypto, satu karakter saja sudah cukup untuk mengirim dana ke tempat yang salah.</p>
+  <div id="addrScenarioStatus" class="alert alert-blue" style="display:none"></div>
+  <div class="btn-group">
+    <button class="btn btn-danger" id="btnSimWrongAddr" onclick="simulateWrongAddr()">Kirim ke Address Salah</button>
+    <button class="btn btn-secondary" onclick="goScreen(12)">← Kembali ke Form</button>
+  </div>
+</div>
+
+<!-- SCREEN 15: SALAH NETWORK -->
+<div class="screen" id="s15">
+  <div class="module-label">Skenario Bahaya</div>
+  <h2>Skenario: <em>Salah Network</em></h2>
+  <p>Kamu ingin mengirim <strong id="wrongNetAsset">ETH</strong>. Di cold wallet pakai <strong id="wrongNetFrom">Ethereum</strong>. Di exchange kamu pilih <strong id="wrongNetTo">Solana</strong>.</p>
+  <div class="card">
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:140px">
+        <h3>Cold Wallet</h3>
+        <div class="stat-row"><span>Asset</span><span id="wrongNetAssetLeft">ETH</span></div>
+        <div class="stat-row"><span>Network</span><span class="network-badge" id="wrongNetFromBadge">Ethereum</span></div>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <h3>Exchange</h3>
+        <div class="stat-row"><span>Asset</span><span id="wrongNetAssetRight">ETH</span></div>
+        <div class="stat-row"><span>Network</span><span class="network-badge" id="wrongNetToBadge" style="background:#dbeafe;color:#1d4ed8">Solana</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="alert alert-red">⚠️ Asset sama, tetapi network berbeda. Kalau jaringan tidak cocok, dana bisa nyasar atau hilang.</div>
+  <div id="netScenarioStatus" class="alert alert-blue" style="display:none"></div>
+  <div class="btn-group">
+    <button class="btn btn-danger" id="btnSimWrongNet" onclick="simulateWrongNet()">Kirim via Network Salah</button>
+    <button class="btn btn-secondary" onclick="goScreen(12)">← Kembali ke Form</button>
+  </div>
+</div>
+
+<!-- SCREEN 16: KIRIM SISA -->
+<div class="screen" id="s16">
+  <div class="module-label">Langkah 8 dari 10</div>
+  <h2>Kirim Sisa Aset <em>Dengan Aman</em></h2>
+  <div class="card">
+    <h3>Checklist Cepat</h3>
+    <ul class="checklist">
+      <li><input type="checkbox" id="chk6" onchange="checkFinal()"> Address sama dengan test transaction</li>
+      <li><input type="checkbox" id="chk7" onchange="checkFinal()"> Network sama dengan test transaction</li>
+      <li><input type="checkbox" id="chk8" onchange="checkFinal()"> Jumlah benar</li>
+      <li><input type="checkbox" id="chk9" onchange="checkFinal()"> Biaya network dipahami</li>
+      <li><input type="checkbox" id="chk10" onchange="checkFinal()"> Seed phrase tidak pernah diminta</li>
+    </ul>
+  </div>
+  <div id="finalFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(13)">← Lihat Test Transaction</button>
+    <button class="btn btn-primary" id="btnFinal" disabled onclick="sendFinal()">Kirim Sisa Aset</button>
+  </div>
+</div>
+
+<!-- SCREEN 16b: SUKSES KIRIM -->
+<div class="screen" id="s16b">
+  <div class="module-label">Transaksi Berhasil</div>
+  <h2>✅ Aset Berhasil di Cold Wallet</h2>
+  <div class="alert alert-green">Transaksi berhasil. Aset sekarang berada di cold wallet. Kamu memegang <em>kontrol lebih besar</em>, tetapi juga <em>tanggung jawab lebih besar</em>.</div>
+  <div class="card">
+    <div class="stat-row"><span>Cold Wallet Balance</span><strong id="s16bBalance">0.0048 ETH</strong></div>
+    <div class="stat-row"><span>Asset</span><span id="s16bAsset">ETH</span></div>
+    <div class="stat-row"><span>Network</span><span id="s16bNetwork">Ethereum</span></div>
+    <div class="stat-row"><span>Safety Score</span><strong style="color:var(--green)" id="s16bSafety">+30</strong></div>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="goScreen(17)">Kembali ke Exchange →</button>
+  </div>
+</div>
+
+<!-- SCREEN 17: PENJELASAN FLOW BALIK -->
+<div class="screen" id="s17">
+  <div class="module-label">Langkah 9 dari 10</div>
+  <h2>Dari Cold Wallet <em>Kembali ke Rupiah</em></h2>
+  <p>Cold wallet tidak bisa langsung menarik rupiah ke bank. Untuk kembali ke rupiah:</p>
+  <div class="card">
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:14px;font-weight:600">Cold Wallet</div>
+      <div class="flow-arrow">↓</div>
+      <div style="font-size:14px;font-weight:600">Exchange</div>
+      <div class="flow-arrow">↓</div>
+      <div style="font-size:14px;font-weight:600">Jual Crypto → Rupiah</div>
+      <div class="flow-arrow">↓</div>
+      <div style="font-size:14px;font-weight:600">Withdraw Rupiah ke Bank/E-Wallet</div>
+    </div>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(16b)">← Kembali</button>
+    <button class="btn btn-primary" onclick="goScreen(18)">Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 18: DEPOSIT ADDRESS DI EXCHANGE -->
+<div class="screen" id="s18">
+  <div class="module-label">Langkah 9b — Deposit ke Exchange</div>
+  <h2>Buat Deposit Address <em>di Exchange</em></h2>
+  <div class="card">
+    <div class="stat-row"><span>Asset</span><span id="depAsset">ETH</span></div>
+    <div class="stat-row"><span>Network</span><span id="depNetwork">Ethereum</span></div>
+  </div>
+  <h3 style="margin-top:16px">Deposit Address Exchange</h3>
+  <div class="addr-display" id="depAddress">0x19B7c28Efa491B78F3a29C1b04D9A72FfE8120a</div>
+  <ul class="checklist">
+    <li><input type="checkbox" id="chk11" onchange="checkDepositChk()"> Asset di exchange: <span id="depAssetChk">ETH</span></li>
+    <li><input type="checkbox" id="chk12" onchange="checkDepositChk()"> Network di exchange: <span id="depNetworkChk">Ethereum</span></li>
+    <li><input type="checkbox" id="chk13" onchange="checkDepositChk()"> Address dicopy dari halaman deposit <span id="depAssetCopy">ETH</span></li>
+  </ul>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(17)">← Kembali</button>
+    <button class="btn btn-primary" id="btn18Next" disabled onclick="goScreen(19)">Copy Deposit Address & Lanjut →</button>
+  </div>
+</div>
+
+<!-- SCREEN 19: KIRM DARI COLD WALLET KE EXCHANGE -->
+<div class="screen" id="s19">
+  <div class="module-label">Langkah 9c — Kirim ke Exchange</div>
+  <h2>Kirim dari Cold Wallet <em>ke Exchange</em></h2>
+  <div class="card">
+    <div class="stat-row"><span>From</span><span>Cold Wallet</span></div>
+    <div class="stat-row"><span>To</span><span>BursaKripto Nusantara</span></div>
+    <div class="stat-row"><span>Asset</span><span id="cwToExAsset">ETH</span></div>
+    <div class="stat-row"><span>Network</span><span id="cwToExNetwork">Ethereum</span></div>
+    <div class="stat-row"><span>Jumlah</span><strong id="cwToExAmount">0.004 ETH</strong></div>
+    <div class="stat-row"><span>Biaya network</span><span id="cwToExFee">0.0002 ETH</span></div>
+  </div>
+  <div id="cwToExFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(18)">← Kembali</button>
+    <button class="btn btn-warning" id="btnCwTest" onclick="sendCwToEx('test')">Kirim Test Transaction</button>
+    <button class="btn btn-primary" id="btnCwAll" onclick="sendCwToEx('all')">Kirim Semua</button>
+  </div>
+</div>
+
+<!-- SCREEN 20: JUAL CRYPTO -->
+<div class="screen" id="s20">
+  <div class="module-label">Langkah 10 — Jual Crypto</div>
+  <h2>Jual Crypto ke <em>Rupiah</em></h2>
+  <div class="card">
+    <div class="stat-row"><span>Saldo <span id="sellUnit">ETH</span></span><strong id="sellBalance">0.0038 ETH</strong></div>
+    <div class="stat-row"><span>Jaringan</span><span id="sellNetwork">Ethereum</span></div>
+    <div class="stat-row"><span>Harga simulasi</span><span id="sellPrice">Rp60.000.000/ETH</span></div>
+    <div class="stat-row"><span>Estimasi nilai</span><span id="sellGross">Rp228.000</span></div>
+  </div>
+  <div class="card">
+    <div class="stat-row"><span>Jumlah dijual</span><span id="sellAmount">0.0038 ETH</span></div>
+    <div class="stat-row"><span>Estimasi rupiah setelah fee</span><span id="sellNet">Rp227.000</span></div>
+    <div class="stat-row"><span>Biaya exchange</span><span id="sellFee">Rp1.000</span></div>
+    <div class="stat-row"><span>Total diterima</span><strong id="sellTotal">Rp227.000</strong></div>
+  </div>
+  <div id="sellFeedback"></div>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(19)">← Kembali</button>
+    <button class="btn btn-primary" onclick="confirmSell()">Jual ke Rupiah</button>
+  </div>
+</div>
+
+<!-- SCREEN 21: WITHDRAW RUPIAH -->
+<div class="screen" id="s21">
+  <div class="module-label">Langkah 10b — Withdraw Rupiah</div>
+  <h2>Withdraw Rupiah <em>ke Bank/E-Wallet</em></h2>
+  <p>Pilih tujuan withdraw:</p>
+  <div class="option-card" onclick="selectWithdraw(this,1)">
+    <div class="opt-title">🏦 Bank Cakrawala Asia</div>
+    <div class="opt-desc">Biaya admin: Rp2.500</div>
+  </div>
+  <div class="option-card" onclick="selectWithdraw(this,2)">
+    <div class="opt-title">🏦 Bank Rakyat Semesta</div>
+    <div class="opt-desc">Biaya admin: Rp0</div>
+  </div>
+  <div class="option-card" onclick="selectWithdraw(this,3)">
+    <div class="opt-title">💳 GoDompet</div>
+    <div class="opt-desc">Biaya admin: Rp1.500</div>
+  </div>
+  <div class="option-card" onclick="selectWithdraw(this,4)">
+    <div class="opt-title">💳 DanaKita</div>
+    <div class="opt-desc">Biaya admin: Rp1.000</div>
+  </div>
+  <div class="card" id="withdrawDetail" style="display:none">
+    <div class="stat-row"><span>Jumlah withdraw</span><strong>Rp227.000</strong></div>
+    <div class="stat-row"><span>Biaya admin</span><span id="wdAdminFee">Rp2.500</span></div>
+    <div class="stat-row"><span>Estimasi diterima</span><strong id="wdFinalAmount">Rp224.500</strong></div>
+  </div>
+  <ul class="checklist" id="wdChecklist" style="display:none">
+    <li><input type="checkbox" id="chk14"> Nama pemilik rekening sesuai</li>
+    <li><input type="checkbox" id="chk15"> Nomor rekening benar</li>
+    <li><input type="checkbox" id="chk16"> Jumlah benar</li>
+    <li><input type="checkbox" id="chk17"> Biaya dipahami</li>
+  </ul>
+  <div class="btn-group">
+    <button class="btn btn-secondary" onclick="goScreen(20)">← Kembali</button>
+    <button class="btn btn-primary" id="btnWithdraw" disabled onclick="confirmWithdraw()">Withdraw</button>
+  </div>
+</div>
+
+<!-- SCREEN 22: REKAP -->
+<div class="screen" id="s22">
+  <div class="module-label">Selesai</div>
+  <h2>Rekap <em>Pembelajaran</em></h2>
+  <p>Kamu berhasil mempelajari:</p>
+  <div class="card">
+    <ul style="padding-left:20px;font-size:14px">
+      <li>Deposit rupiah ke exchange</li>
+      <li>Membeli crypto</li>
+      <li>Membedakan coin dan token</li>
+      <li>Mengenali risiko meme coin</li>
+      <li>Menggunakan cold wallet</li>
+      <li>Mengecek address</li>
+      <li>Mengecek network</li>
+      <li>Melakukan test transaction</li>
+      <li>Mengirim crypto kembali ke exchange</li>
+      <li>Menarik rupiah ke bank/e-wallet</li>
+    </ul>
+  </div>
+  <h3 style="margin-top:24px">Skor Akhir</h3>
+  <div class="card">
+    <div class="stat-row"><span>Safety Score</span><strong id="finalSafety" style="color:var(--green)">0/100</strong></div>
+    <div class="stat-row"><span>Risk Alert</span><strong id="finalRisk" style="color:var(--red)">0</strong></div>
+    <div class="stat-row"><span>Dana hilang (simulasi)</span><span id="finalLoss">Rp0</span></div>
+  </div>
+  <div class="alert alert-blue" id="finalFeedback">
+    Semakin tinggi Safety Score, semakin siap kamu memahami transaksi crypto. Namun, simulasi ini bukan izin untuk langsung membeli crypto. Pelajari lagi risiko, regulasi, keamanan wallet, dan kemampuan finansial pribadi sebelum memakai uang asli.
+  </div>
+  <hr class="divider">
+  <h3>Skenario Bahaya Tambahan</h3>
+  <div class="option-card" onclick="showDanger(1)">
+    <div class="opt-title">🎭 1. Admin Palsu</div>
+    <div class="opt-desc">Chat dari "admin exchange" minta seed phrase</div>
+  </div>
+  <div class="option-card" onclick="showDanger(2)">
+    <div class="opt-title">🔗 2. Link Phishing</div>
+    <div class="opt-desc">Email palsu minta login ulang untuk klaim bonus</div>
+  </div>
+  <div class="option-card" onclick="showDanger(3)">
+    <div class="opt-title">💰 3. Bonus Deposit Terlalu Besar</div>
+    <div class="opt-desc">Bonus 100% dengan syarat trading 100x</div>
+  </div>
+  <div id="dangerContent"></div>
+  <div class="btn-group" style="margin-top:24px">
+    <button class="btn btn-primary" onclick="restartSim()">🔄 Mulai Ulang Simulasi</button>
+  </div>
+</div>
+
+</div><!-- end screenContainer -->
+
+<script>
+// ===== STATE =====
+let state = {
+  saldo: 1000000,
+  exchange: null,
+  source: null,
+  sourceFee: 0,
+  depAmount: 0,
+  balance: 0,
+  asset: null,
+  assetIsMeme: false,
+  buyPrice: 0,
+  cryptoAmt: 0,
+  safety: 0,
+  risk: 0,
+  loss: 0,
+  testTxDone: false,
+  finalSent: false,
+  withdrawChoice: null,
+  withdrawNetwork: null,
+  sellProceeds: 0,
+  sellDone: false,
+  quiz6Done: false
+};
+
+const prices = {
+  BTC: 950000000, ETH: 60000000, SOL: 2500000, USDT: 16000, USDC: 16000,
+  CumiGame: 500, MoonSafeX: 200, FrogRocket: 80, BabyRaja: 30
+};
+
+const sourceFees = [2500, 0, 1000, 1500, 1000];
+const sourceNames = ['Bank Cakrawala Asia','Bank Rakyat Semesta','Bank Mandiri Nusantara','GoDompet','DanaKita'];
+const exchangeNames = {safe1:'BursaKripto Nusantara',safe2:'KoinKita',risky:'AsetX'};
+const withdrawFees = [2500, 0, 1500, 1000];
+const withdrawNames = ['Bank Cakrawala Asia','Bank Rakyat Semesta','GoDompet','DanaKita'];
+const quiz6Assets = ['BTC','ETH','SOL','USDT','SHIB','PEPE'];
+const quiz6Answers = {BTC:'coin',ETH:'coin',SOL:'coin',USDT:'token',SHIB:'token',PEPE:'token'};
+const assetMeta = {
+  BTC: { label: 'Bitcoin', network: 'Bitcoin', unit: 'BTC', addressStyle: 'btc' },
+  ETH: { label: 'Ether', network: 'Ethereum', unit: 'ETH' },
+  SOL: { label: 'Solana', network: 'Solana', unit: 'SOL', addressStyle: 'sol' },
+  USDT: { label: 'Tether', network: 'Ethereum', unit: 'USDT' },
+  USDC: { label: 'USD Coin', network: 'Ethereum', unit: 'USDC' },
+  CumiGame: { label: 'CumiGame 2.0', network: 'Solana', unit: 'CUMI' },
+  MoonSafeX: { label: 'MoonSafeX', network: 'Ethereum', unit: 'MOON' },
+  FrogRocket: { label: 'FrogRocket Inu', network: 'Solana', unit: 'FROG' },
+  BabyRaja: { label: 'BabyRajaCoin', network: 'Ethereum', unit: 'RAJA' }
+};
+const screenProgress = {
+  s1: 1, s2: 2, s3: 3, s4: 4, s5: 5, s6: 6, s7: 7, s8: 8, s9: 9,
+  s10: 10, s11: 11, s12: 12, s13: 13, s13b: 13, s14: 14, s15: 15,
+  s16: 16, s16b: 16, s17: 17, s18: 18, s19: 19, s20: 20, s21: 21, s22: 22
+};
+const screenLabels = {
+  s1: 'Pembuka',
+  s2: 'Sumber Dana',
+  s3: 'Pilih Exchange',
+  s4: 'Deposit Rupiah',
+  s5: 'Saldo Exchange',
+  s6: 'Coin vs Token',
+  s7: 'Pilih Aset',
+  s8: 'Risk Check',
+  s9: 'Beli Crypto',
+  s10: 'Cold Wallet',
+  s11: 'Receive Address',
+  s12: 'Withdrawal',
+  s13: 'Test Transaction',
+  s13b: 'Test Berhasil',
+  s14: 'Salah Address',
+  s15: 'Salah Network',
+  s16: 'Kirim Sisa Aset',
+  s16b: 'Sukses Kirim',
+  s17: 'Balik ke Rupiah',
+  s18: 'Deposit ke Exchange',
+  s19: 'Kirim ke Exchange',
+  s20: 'Jual Crypto',
+  s21: 'Withdraw Rupiah',
+  s22: 'Rekap'
+};
+let quiz6State = {};
+
+// ===== NAVIGATION =====
+function goScreen(n) {
+  const screenId = typeof n === 'number' ? 's' + n : String(n).startsWith('s') ? String(n) : 's' + n;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(screenId);
+  if (target) target.classList.add('active');
+  window.scrollTo(0, 0);
+  updateTopbar(screenId);
+}
+
+function updateTopbar(screenId) {
+  const tb = document.getElementById('topbar');
+  const step = screenProgress[screenId] || 1;
+  if (step <= 1) { tb.style.display = 'none'; return; }
+  tb.style.display = 'flex';
+  const total = 22;
+  const pct = Math.min(100, Math.round((step / total) * 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('safetyBadge').textContent = '🛡️ ' + state.safety;
+  document.getElementById('riskBadge').textContent = '⚠️ ' + state.risk;
+  document.getElementById('screenLabel').textContent = screenLabels[screenId] || ('Screen ' + step);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function fmt(n) { return 'Rp' + n.toLocaleString('id-ID'); }
+
+function getAssetInfo() {
+  return assetMeta[state.asset] || { label: state.asset || 'ETH', network: 'Ethereum', unit: state.asset || 'ETH' };
+}
+
+function fmtCrypto(n, unit) {
+  return n.toFixed(6) + ' ' + unit;
+}
+
+function sampleAddressForAsset(info) {
+  if (info.addressStyle === 'btc') return 'bc1q8f3a29c1b04d9a72ffe8120a91b77c28efa491b7xk9v';
+  if (info.addressStyle === 'sol') return '7xQ3sH9m2L8vZ4pN6kR1tB5cD8fJ2mW7yQ4uL9nP3sH6vT1a';
+  return '0x8F3a29C1b04D9A72FfE8120a91B77c28Efa491B7';
+}
+
+function mutateLastChar(address) {
+  if (!address) return address;
+  const last = address.slice(-1);
+  const next = last === '7' ? '8' : last === '8' ? '9' : '8';
+  return address.slice(0, -1) + next;
+}
+
+function getRequiredNetwork() {
+  return getAssetInfo().network;
+}
+
+function getDefaultWrongNetwork(required) {
+  if (required === 'Ethereum') return 'Solana';
+  if (required === 'Solana') return 'Ethereum';
+  if (required === 'Bitcoin') return 'Solana';
+  return 'Ethereum';
+}
+
+function updateAssetScreens() {
+  const info = getAssetInfo();
+  const unit = info.unit;
+  const network = info.network;
+  const label = info.label;
+  const unitLower = unit;
+  const sellGross = Math.max(0, Math.round(state.cryptoAmt * state.buyPrice));
+  const sellFee = 1000;
+  const sellTotal = Math.max(0, sellGross - sellFee);
+  const sellBalance = state.cryptoAmt > 0 ? state.cryptoAmt.toFixed(4) + ' ' + unit : '0.0000 ' + unit;
+  const testAmt = 0.0005;
+  const testFee = 0.0002;
+  const testReceive = Math.max(0, testAmt - testFee);
+  const wrongNet = getDefaultWrongNetwork(network);
+  const receiveAddress = sampleAddressForAsset(info);
+  const wrongAddress = mutateLastChar(receiveAddress);
+
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+
+  setText('buyAssetMeta', label + ' (' + unit + ')');
+  setText('buyNetwork', network);
+  setText('cwPreviewAsset', label + ' (' + unit + ')');
+  setText('cwPreviewNetwork', network);
+  setText('cwAsset', unit);
+  setText('cwNetwork', network);
+  setText('cwAddress', receiveAddress);
+  setText('wdAsset', unit);
+  setText('wdRequiredNetwork', network);
+  setText('wdChosenNetwork', state.withdrawNetwork || 'Pilih jaringan');
+  setText('wdUnit', unit);
+  setText('wdBalance', fmtCrypto(state.cryptoAmt, unit));
+  setText('btnWdAsset', unit);
+  setText('testAssetLabel', unit);
+  setText('testNetworkLabel', network);
+  setText('testAmtLabel', fmtCrypto(testAmt, unit));
+  setText('testFeeLabel', fmtCrypto(testFee, unit));
+  setText('testReceiveLabel', fmtCrypto(testReceive, unit));
+  setText('testOkAsset', unit);
+  setText('testOkNetwork', network);
+  setText('wrongNetAsset', unit);
+  setText('wrongNetAssetLeft', unit);
+  setText('wrongNetAssetRight', unit);
+  setText('wrongNetFrom', network);
+  setText('wrongNetTo', wrongNet);
+  setText('wrongNetFromBadge', network);
+  setText('wrongNetToBadge', wrongNet);
+  setText('addrGood', receiveAddress);
+  setText('addrBad', wrongAddress);
+  const goodEl = document.getElementById('addrGood');
+  const badEl = document.getElementById('addrBad');
+  if (goodEl) goodEl.innerHTML = receiveAddress.slice(0, -1) + '<span class="match">' + receiveAddress.slice(-1) + '</span>';
+  if (badEl) badEl.innerHTML = wrongAddress.slice(0, -1) + '<span class="highlight">' + wrongAddress.slice(-1) + '</span>';
+  setText('s16bAsset', unit);
+  setText('s16bNetwork', network);
+  setText('depAsset', unit);
+  setText('depNetwork', network);
+  setText('depAddress', receiveAddress);
+  setText('depAssetChk', unit);
+  setText('depNetworkChk', network);
+  setText('depAssetCopy', unit);
+  setText('cwToExAsset', unit);
+  setText('cwToExNetwork', network);
+  setText('cwToExAmount', fmtCrypto(state.cryptoAmt || 0.004, unit));
+  setText('cwToExFee', fmtCrypto(0.0002, unit));
+  setText('btnCwTest', 'Kirim Test ' + unit + ' / ' + network);
+  setText('btnCwAll', 'Kirim Semua ' + unit + ' / ' + network);
+  setText('sellUnit', unit);
+  setText('sellNetwork', network);
+  setText('sellPrice', fmt(state.buyPrice || prices[state.asset] || 0) + '/' + unit);
+  setText('sellBalance', sellBalance);
+  setText('sellAmount', sellBalance);
+  setText('sellGross', fmt(sellGross));
+  setText('sellNet', fmt(sellTotal));
+  setText('sellFee', 'Rp1.000');
+  setText('sellTotal', fmt(sellTotal));
+}
+
+// ===== SCREEN 2 =====
+function selectSource(el, n) {
+  document.querySelectorAll('#s2 .option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.source = n;
+  state.sourceFee = sourceFees[n - 1];
+  document.getElementById('sourceFeedback').innerHTML =
+    '<div class="alert alert-green">Dipilih: ' + sourceNames[n-1] + ' (biaya admin: ' + fmt(sourceFees[n-1]) + ')</div>';
+  document.getElementById('btnSourceNext').disabled = false;
+}
+
+// ===== SCREEN 3 =====
+function selectExchange(el, type) {
+  document.querySelectorAll('#s3 .option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.exchange = type;
+  if (type === 'risky') {
+    state.risk++;
+    document.getElementById('exchangeFeedback').innerHTML =
+      '<div class="alert alert-red">⚠️ Platform ini menawarkan bonus besar, tetapi status dan aturan withdrawal belum jelas. Dalam dunia nyata, platform seperti ini perlu diperiksa lebih dalam sebelum digunakan. Risk Alert +1</div>';
+  } else {
+    document.getElementById('exchangeFeedback').innerHTML =
+      '<div class="alert alert-green">Pilihan bagus. ' + exchangeNames[type] + ' terdaftar dalam simulasi.</div>';
+  }
+  document.getElementById('btnExNext').disabled = false;
+}
+
+// ===== SCREEN 4 =====
+function calcDeposit() {
+  const amt = parseInt(document.getElementById('depAmount').value) || 0;
+  const calc = document.getElementById('depCalc');
+  if (amt >= 10000) {
+    calc.style.display = 'block';
+    const fee = state.sourceFee;
+    const total = amt + fee;
+    document.getElementById('depShow').textContent = fmt(amt);
+    document.getElementById('depFee').textContent = fmt(fee);
+    document.getElementById('depTotal').textContent = fmt(total);
+    document.getElementById('btnDepConfirm').disabled = amt > state.saldo || amt <= 0;
+    if (amt > state.saldo) {
+      document.getElementById('depFeedback').innerHTML =
+        '<div class="alert alert-red">Jumlah melebihi saldo yang tersedia (' + fmt(state.saldo) + ')</div>';
+    } else {
+      document.getElementById('depFeedback').innerHTML = '';
+    }
+  } else {
+    calc.style.display = 'none';
+    document.getElementById('btnDepConfirm').disabled = true;
+    document.getElementById('depFeedback').innerHTML = '';
+  }
+}
+
+function confirmDeposit() {
+  const amt = parseInt(document.getElementById('depAmount').value) || 0;
+  const total = amt + state.sourceFee;
+  if (total > state.saldo) return;
+  state.depAmount = amt;
+  state.balance = amt;
+  state.saldo -= total;
+  state.safety += 5;
+  document.getElementById('depExchange').textContent = exchangeNames[state.exchange];
+  document.getElementById('depMethod').textContent = sourceNames[state.source - 1];
+  showToast('Deposit berhasil!');
+  goScreen(5);
+}
+
+// ===== SCREEN 5 update =====
+function updateScreen5() {
+  document.getElementById('saldRupiah').textContent = fmt(state.balance);
+  document.getElementById('s5Safety').textContent = state.safety;
+  document.getElementById('s5Risk').textContent = state.risk;
+  document.getElementById('s7Saldo').textContent = fmt(state.balance);
+}
+
+// ===== SCREEN 6: QUIZ =====
+function initQuiz6() {
+  const container = document.getElementById('quiz6');
+  container.innerHTML = '';
+  quiz6State = {};
+  quiz6Assets.forEach(a => {
+    const div = document.createElement('div');
+    div.style.display = 'flex';
+    div.style.gap = '8px';
+    div.style.marginBottom = '8px';
+    div.style.flexWrap = 'wrap';
+    div.innerHTML = '<span style="font-weight:600;min-width:80px;font-size:14px">' + a + '</span>' +
+      '<button class="btn btn-sm btn-secondary" onclick="answerQuiz6(this,\'' + a + '\',\'coin\')">Coin</button>' +
+      '<button class="btn btn-sm btn-secondary" onclick="answerQuiz6(this,\'' + a + '\',\'token\')">Token</button>';
+    container.appendChild(div);
+  });
+}
+
+function answerQuiz6(btn, asset, answer) {
+  quiz6State[asset] = answer;
+  const row = btn.parentElement;
+  row.querySelectorAll('button').forEach(b => b.style.opacity = '0.4');
+  btn.style.opacity = '1';
+  btn.style.background = answer === quiz6Answers[asset] ? 'var(--green)' : 'var(--red)';
+  btn.style.color = '#fff';
+  if (Object.keys(quiz6State).length === quiz6Assets.length) {
+    let correct = 0;
+    Object.keys(quiz6State).forEach(a => { if (quiz6State[a] === quiz6Answers[a]) correct++; });
+    document.getElementById('quiz6Result').innerHTML =
+      '<div class="alert ' + (correct === 6 ? 'alert-green' : 'alert-amber') + '">' +
+      'Jawaban benar: ' + correct + '/6. ' + (correct === 6 ? 'Perfect!' : 'Coba pelajari lagi perbedaan coin dan token.') + '</div>';
+    document.getElementById('btn6Next').disabled = false;
+    state.quiz6Done = true;
+  }
+}
+
+// ===== SCREEN 7 =====
+function selectAsset(el, ticker, isMeme) {
+  document.querySelectorAll('#s7 .option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.asset = ticker;
+  state.assetIsMeme = isMeme;
+  const info = getAssetInfo();
+  state.buyPrice = prices[ticker] || 60000000;
+  document.getElementById('assetFeedback').innerHTML =
+    '<div class="alert ' + (isMeme ? 'alert-red' : 'alert-green') + '">' +
+    (isMeme ? '⚠️ Kamu memilih meme coin. Pahami risikonya!' : 'Aset stabil dipilih.') +
+    '<br>Jaringan: <strong>' + info.network + '</strong></div>';
+  document.getElementById('btnAssetNext').disabled = false;
+  updateAssetScreens();
+}
+
+// ===== SCREEN 8 =====
+function enterScreen8() {
+  updateAssetScreens();
+  if (state.assetIsMeme) {
+    document.getElementById('riskyAssetBox').style.display = 'block';
+    document.getElementById('safeAssetBox').style.display = 'none';
+    document.getElementById('riskyAssetName').textContent = getAssetInfo().label + ' naik 1000% dalam 24 jam.';
+  } else {
+    document.getElementById('riskyAssetBox').style.display = 'none';
+    document.getElementById('safeAssetBox').style.display = 'block';
+    document.getElementById('safeAssetName').textContent = getAssetInfo().unit;
+  }
+}
+
+function quizRisk(el, choice, correct) {
+  if (el.classList.contains('disabled')) return;
+  document.querySelectorAll('#riskyAssetBox .quiz-option').forEach(q => q.classList.add('disabled'));
+  el.classList.add(correct ? 'correct' : 'wrong');
+  if (correct) {
+    state.safety += 10;
+    document.getElementById('riskCheckFeedback').innerHTML =
+      '<div class="alert alert-green">Benar! Pump besar bukan bukti aset aman. Banyak scam memanfaatkan FOMO, influencer, dan janji profit cepat. Safety Score +10</div>';
+  } else {
+    state.risk += 1;
+    document.getElementById('riskCheckFeedback').innerHTML =
+      '<div class="alert alert-red">Jawaban salah. Semua poin di atas perlu dicek sebelum membeli meme coin. Risk Alert +1</div>';
+  }
+  document.getElementById('btnRiskNext').disabled = false;
+}
+
+function quizRiskSafe(el, choice, correct) {
+  if (el.classList.contains('disabled')) return;
+  document.querySelectorAll('#safeAssetBox .quiz-option').forEach(q => q.classList.add('disabled'));
+  el.classList.add(correct ? 'correct' : 'wrong');
+  if (correct) {
+    state.safety += 10;
+    document.getElementById('riskCheckFeedback').innerHTML =
+      '<div class="alert alert-green">Benar! Aset besar tetap berisiko. Terkenal bukan berarti bebas risiko. Safety Score +10</div>';
+  } else {
+    state.risk += 1;
+    document.getElementById('riskCheckFeedback').innerHTML =
+      '<div class="alert alert-red">Jawaban salah. Semua aset crypto punya risiko harga. Risk Alert +1</div>';
+  }
+  document.getElementById('btnRiskNext').disabled = false;
+}
+
+// ===== SCREEN 9 =====
+function enterScreen9() {
+  updateAssetScreens();
+  const info = getAssetInfo();
+  document.getElementById('buyAssetLabel').textContent = info.label;
+  document.getElementById('buySymbol').textContent = info.unit;
+  document.getElementById('buyPrice').textContent = fmt(state.buyPrice);
+  document.getElementById('buySaldo').textContent = fmt(state.balance);
+}
+
+function calcBuy() {
+  const amt = parseInt(document.getElementById('buyAmount').value) || 0;
+  const calc = document.getElementById('buyCalc');
+  if (amt >= 10000 && amt <= state.balance) {
+    calc.style.display = 'block';
+    const fee = 1500;
+    const crypto = (amt / state.buyPrice).toFixed(6);
+    document.getElementById('buyShow').textContent = fmt(amt);
+    document.getElementById('buyEst').textContent = crypto + ' ' + state.asset;
+    document.getElementById('buyFee').textContent = fmt(fee);
+    document.getElementById('buyTotal').textContent = fmt(amt + fee);
+    document.getElementById('btnBuy').disabled = false;
+    document.getElementById('buyFeedback').innerHTML = '';
+  } else {
+    calc.style.display = 'none';
+    document.getElementById('btnBuy').disabled = true;
+    if (amt > state.balance && amt > 0) {
+      document.getElementById('buyFeedback').innerHTML =
+        '<div class="alert alert-red">Melebihi saldo (' + fmt(state.balance) + ')</div>';
+    }
+  }
+}
+
+function confirmBuy() {
+  const amt = parseInt(document.getElementById('buyAmount').value) || 0;
+  const fee = 1500;
+  if (amt + fee > state.balance) return;
+  state.balance -= (amt + fee);
+  state.cryptoAmt = parseFloat((amt / state.buyPrice).toFixed(6));
+  state.safety += 5;
+  if (state.assetIsMeme) state.risk += 1;
+  const info = getAssetInfo();
+  document.getElementById('buyFeedback').innerHTML =
+    '<div class="alert alert-green">✅ Berhasil beli ' + fmtCrypto(state.cryptoAmt, info.unit) + '.<br><br>Jaringan aset ini: <strong>' + info.network + '</strong>. Selama aset masih di exchange, kamu belum memegang private key sendiri.</div>';
+  setTimeout(() => goScreen(10), 1500);
+}
+
+// ===== SCREEN 11 =====
+function copyAddress() {
+  const addr = document.getElementById('cwAddress').textContent;
+  navigator.clipboard.writeText(addr).catch(() => {});
+  state.safety += 10;
+  document.getElementById('btn11Wrong').disabled = false;
+  document.getElementById('copyFeedback').innerHTML =
+    '<div class="alert alert-green">✅ Address disalin! Mengetik address manual sangat berisiko — satu karakter salah bisa membuat aset hilang. Safety Score +10</div>';
+  document.getElementById('btn11Next').disabled = false;
+}
+
+// ===== SCREEN 12 =====
+function enterScreen12() {
+  updateAssetScreens();
+  const required = getRequiredNetwork();
+  const defaultWrong = getDefaultWrongNetwork(required);
+  state.withdrawNetwork = defaultWrong;
+  const select = document.getElementById('wdNetworkSelect');
+  if (select) select.value = defaultWrong;
+  const chosen = document.getElementById('wdChosenNetwork');
+  if (chosen) chosen.textContent = defaultWrong;
+  const hint = document.getElementById('wdNetworkFeedback');
+  if (hint) hint.textContent = 'Jaringan awal sengaja dibuat ' + defaultWrong + ' supaya kamu perlu memilih jaringan yang benar.';
+  checkWdForm();
+}
+
+function selectWithdrawNetwork(network) {
+  state.withdrawNetwork = network;
+  const required = getRequiredNetwork();
+  const chosen = document.getElementById('wdChosenNetwork');
+  const hint = document.getElementById('wdNetworkFeedback');
+  if (chosen) chosen.textContent = network;
+  if (hint) {
+    hint.textContent = network === required
+      ? 'Bagus. Network sudah cocok dengan asset.'
+      : 'Belum cocok. Asset ini harus lewat ' + required + ', bukan ' + network + '.';
+  }
+  checkWdForm();
+}
+
+function checkWdForm() {
+  const addr = document.getElementById('wdAddress').value.trim();
+  const amt = parseFloat(document.getElementById('wdAmount').value) || 0;
+  const netFee = 0.0002;
+  const networkOk = state.withdrawNetwork === getRequiredNetwork();
+  const rpEquiv = amt * (state.buyPrice || 0);
+  const minWithdraw = 10000;
+  const hasMinAmount = rpEquiv >= minWithdraw;
+  const ok = addr.length > 10 && amt > 0 && amt <= state.cryptoAmt && hasMinAmount;
+  document.getElementById('wdCalc').style.display = (addr.length > 10 && amt > 0 && amt <= state.cryptoAmt) ? 'block' : 'none';
+  if (addr.length > 10 && amt > 0 && amt <= state.cryptoAmt) {
+    const info = getAssetInfo();
+    document.getElementById('wdAmtShow').textContent = fmtCrypto(amt, info.unit);
+    document.getElementById('wdReceive').textContent = fmtCrypto((amt - netFee), info.unit);
+  }
+  let feedbackHtml = '';
+  if (!networkOk) {
+    feedbackHtml += '<div class="alert alert-amber">Pilih network yang benar dulu. Sekarang yang dipilih masih ' + (state.withdrawNetwork || '-') + '.</div>';
+  }
+  if (amt > 0 && !hasMinAmount) {
+    feedbackHtml += '<div class="alert alert-red">Minimal penarikan adalah Rp10.000 (setara ' + fmtCrypto(minWithdraw / (state.buyPrice || 1), getAssetInfo().unit) + '). Jumlah kamu sekarang setara ' + fmt(Math.round(rpEquiv)) + '.</div>';
+  }
+  if (amt > state.cryptoAmt && amt > 0) {
+    feedbackHtml += '<div class="alert alert-red">Melebihi saldo (' + fmtCrypto(state.cryptoAmt, getAssetInfo().unit) + ').</div>';
+  }
+  document.getElementById('wdFeedback').innerHTML = feedbackHtml;
+  checkWdChecklist();
+}
+
+function checkWdChecklist() {
+  const all = [1,2,3,4,5].every(n => document.getElementById('chk' + n).checked);
+  const addr = document.getElementById('wdAddress').value.trim();
+  const amt = parseFloat(document.getElementById('wdAmount').value) || 0;
+  const networkOk = state.withdrawNetwork === getRequiredNetwork();
+  const rpEquiv = amt * (state.buyPrice || 0);
+  const hasMinAmount = rpEquiv >= 10000;
+  document.getElementById('btnWdSend').disabled = !(all && networkOk && addr.length > 10 && amt > 0 && amt <= state.cryptoAmt && hasMinAmount);
+}
+
+function sendTestTransaction() {
+  const amt = parseFloat(document.getElementById('wdAmount').value) || 0;
+  if (amt > state.cryptoAmt) return;
+  state.testTxDone = true;
+  goScreen(13);
+}
+
+// ===== SCREEN 13 =====
+let testTxStep = 0;
+function confirmTestTx() {
+  testTxStep++;
+  const el = document.getElementById('testTxStatus');
+  const btn = document.getElementById('btnTestConfirm');
+  if (testTxStep === 1) {
+    el.textContent = '⏳ Menunggu konfirmasi blockchain...';
+    el.className = 'alert alert-amber';
+  } else if (testTxStep === 2) {
+    el.textContent = '🔗 Tercatat di blockchain. Menunggu wallet...';
+    el.className = 'alert alert-blue';
+  } else {
+    state.cryptoAmt -= 0.0005;
+    state.safety += 15;
+    updateAssetScreens();
+    goScreen('13b');
+    document.getElementById('s13bSafety').textContent = '+' + 15;
+    document.getElementById('s5Safety').textContent = state.safety;
+    return;
+  }
+}
+
+// ===== SCREEN 14: SALAH ADDRESS =====
+function simulateWrongAddr() {
+  const info = getAssetInfo();
+  state.loss += 10000;
+  state.risk += 2;
+  const el = document.getElementById('addrScenarioStatus');
+  el.style.display = 'block';
+  el.className = 'alert alert-red';
+  el.innerHTML = '❌ <strong>Transaksi Confirmed</strong> — ' + info.unit + ' masuk ke address lain. Saldo tidak muncul di cold wallet peserta. Dana test hilang. Risk Alert +2.<br><br><button class="btn btn-secondary btn-sm" onclick="goScreen(12)">← Kembali ke Form</button>';
+  document.getElementById('btnSimWrongAddr').disabled = true;
+}
+
+// ===== SCREEN 15: SALAH NETWORK =====
+function simulateWrongNet() {
+  const info = getAssetInfo();
+  state.loss += 5000;
+  state.risk += 2;
+  const el = document.getElementById('netScenarioStatus');
+  el.style.display = 'block';
+  el.className = 'alert alert-red';
+  el.innerHTML = '❌ <strong>Transaksi Confirmed</strong> — Kamu mengirim ' + info.unit + ' lewat network yang tidak sesuai. Dana bisa sulit dipulihkan atau hilang. Risk Alert +2.<br><br><button class="btn btn-secondary btn-sm" onclick="goScreen(12)">← Kembali ke Form</button>';
+  document.getElementById('btnSimWrongNet').disabled = true;
+}
+
+// ===== SCREEN 16 =====
+function checkFinal() {
+  const all = [6,7,8,9,10].every(n => document.getElementById('chk' + n).checked);
+  document.getElementById('btnFinal').disabled = !all;
+  if (all) {
+    document.getElementById('finalFeedback').innerHTML =
+      '<div class="alert alert-green">Checklist lengkap. Kamu siap mengirim aset dengan aman.</div>';
+  }
+}
+
+function checkDepositChk() {
+  const all = [11,12,13].every(n => document.getElementById('chk' + n).checked);
+  document.getElementById('btn18Next').disabled = !all;
+}
+
+function sendFinal() {
+  state.finalSent = true;
+  state.safety += 30;
+  document.getElementById('s16bSafety').textContent = '+' + 30;
+  const info = getAssetInfo();
+  document.getElementById('s16bBalance').textContent = fmtCrypto(Math.max(0, state.cryptoAmt - 0.0005), info.unit);
+  goScreen('16b');
+}
+
+// ===== SCREEN 19 =====
+function sendCwToEx(mode) {
+  const info = getAssetInfo();
+  if (mode === 'test') {
+    state.safety += 10;
+    document.getElementById('cwToExFeedback').innerHTML =
+      '<div class="alert alert-green">Test transaction berhasil untuk ' + info.unit + ' di ' + info.network + '. Safety Score +10</div>';
+  } else {
+    document.getElementById('cwToExFeedback').innerHTML =
+      '<div class="alert alert-amber">Ini bisa berhasil untuk ' + info.unit + ' di ' + info.network + ', tetapi untuk pemula atau nominal besar, test transaction lebih aman.</div>';
+  }
+  setTimeout(() => goScreen(20), 1200);
+}
+
+// ===== SCREEN 20 =====
+function confirmSell() {
+  state.safety += 5;
+  state.sellDone = true;
+  state.sellProceeds = Math.max(0, Math.round(state.cryptoAmt * state.buyPrice) - 1000);
+  state.balance = state.sellProceeds;
+  document.getElementById('sellFeedback').innerHTML =
+    '<div class="alert alert-green">✅ Kamu berhasil mengubah crypto kembali menjadi saldo rupiah di exchange.</div>';
+  setTimeout(() => goScreen(21), 1200);
+}
+
+// ===== SCREEN 21 =====
+function selectWithdraw(el, n) {
+  document.querySelectorAll('#s21 .option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.withdrawChoice = n;
+  const fee = withdrawFees[n - 1];
+  const baseAmount = state.sellProceeds || state.balance || 227000;
+  const final = baseAmount - fee;
+  document.getElementById('withdrawDetail').style.display = 'block';
+  document.getElementById('wdAdminFee').textContent = fmt(fee);
+  document.getElementById('wdFinalAmount').textContent = fmt(final);
+  document.getElementById('wdChecklist').style.display = 'block';
+  checkWithdrawChk();
+  document.querySelectorAll('#s21 .option-card').forEach(c => c.style.opacity = '0.5');
+  el.style.opacity = '1';
+}
+
+function checkWithdrawChk() {
+  const all = [14,15,16,17].every(n => document.getElementById('chk' + n).checked);
+  document.getElementById('btnWithdraw').disabled = !all;
+}
+
+document.querySelectorAll('#wdChecklist input').forEach(c => c.addEventListener('change', checkWithdrawChk));
+
+function confirmWithdraw() {
+  state.safety += 5;
+  state.balance = state.withdrawChoice ? (state.sellProceeds || state.balance) - withdrawFees[state.withdrawChoice - 1] : state.balance;
+  goScreen(22);
+}
+
+// ===== SCREEN 22: REKAP =====
+function updateScreen22() {
+  document.getElementById('finalSafety').textContent = Math.min(100, state.safety) + '/100';
+  document.getElementById('finalRisk').textContent = state.risk;
+  document.getElementById('finalLoss').textContent = fmt(state.loss);
+}
+
+function showDanger(n) {
+  const el = document.getElementById('dangerContent');
+  if (n === 1) {
+    el.innerHTML = '<div class="card"><h3>🎭 Admin Palsu</h3><p>Kamu menerima chat:</p><div class="scenario-box"><p>"Halo kak, deposit kamu pending. Kirim seed phrase agar kami bantu proses."</p></div><div class="alert alert-red">Jawaban aman: <strong>Tolak.</strong> Seed phrase tidak boleh diberikan kepada siapa pun. Tidak ada exchange yang pernah meminta seed phrase.</div></div>';
+  } else if (n === 2) {
+    el.innerHTML = '<div class="card"><h3>🔗 Link Phishing</h3><p>Email masuk: "Login ulang ke BursaKripto Nusantara untuk klaim bonus."</p><div style="margin:12px 0;font-size:14px"><div>Link asli: <span style="color:var(--green);font-weight:600">bursakripto-nusantara.sim</span></div><div>Link palsu: <span style="color:var(--red);font-weight:600">bursakripto-nusantara-login.bonusclaim.site</span></div></div><div class="alert alert-amber">Perbedaan: domain asli menggunakan <strong>.sim</strong>, domain palsu menambahkan subdomain dan domain berbeda yang terlihat mirip. Selalu cek URL sebelum login.</div></div>';
+  } else {
+    el.innerHTML = '<div class="card"><h3>💰 Bonus Deposit Terlalu Besar</h3><div class="scenario-box"><p>"Deposit Rp1.000.000, dapat bonus Rp1.000.000. Withdraw hanya bisa setelah trading 100x."</p></div><div class="alert alert-red">Bonus besar bisa menyembunyikan syarat yang merugikan. Syarat "trading 100x" hampir mustahil tanpa risiko kehilangan seluruh modal. Jika terlalu bagus untuk dipercaya, mungkin memang tidak bisa dipercaya.</div></div>';
+  }
+}
+
+// ===== RESTART =====
+function restartSim() {
+  state = {
+    saldo: 1000000, exchange: null, source: null, sourceFee: 0, depAmount: 0,
+    balance: 0, asset: null, assetIsMeme: false, buyPrice: 0, cryptoAmt: 0,
+    safety: 0, risk: 0, loss: 0, testTxDone: false, finalSent: false, sellProceeds: 0,
+    withdrawChoice: null, withdrawNetwork: null, sellDone: false, quiz6Done: false
+  };
+  testTxStep = 0;
+  // Reset UI
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false);
+  document.querySelectorAll('input[type=number]').forEach(c => c.value = '');
+  document.getElementById('sourceFeedback').innerHTML = '';
+  document.getElementById('exchangeFeedback').innerHTML = '';
+  document.getElementById('assetFeedback').innerHTML = '';
+  document.getElementById('buyFeedback').innerHTML = '';
+  document.getElementById('copyFeedback').innerHTML = '';
+  document.getElementById('wdFeedback').innerHTML = '';
+  document.getElementById('depFeedback').innerHTML = '';
+  document.getElementById('riskCheckFeedback').innerHTML = '';
+  document.getElementById('finalFeedback').innerHTML = '';
+  document.getElementById('sellFeedback').innerHTML = '';
+  document.getElementById('cwToExFeedback').innerHTML = '';
+  document.getElementById('dangerContent').innerHTML = '';
+  document.getElementById('addrScenarioStatus').style.display = 'none';
+  document.getElementById('netScenarioStatus').style.display = 'none';
+  document.getElementById('btnSimWrongAddr').disabled = false;
+  document.getElementById('btnSimWrongNet').disabled = false;
+  document.getElementById('btnSourceNext').disabled = true;
+  document.getElementById('btnExNext').disabled = true;
+  document.getElementById('btnAssetNext').disabled = true;
+  document.getElementById('btnRiskNext').disabled = true;
+  document.getElementById('btn11Wrong').disabled = true;
+  document.getElementById('btn11Next').disabled = true;
+  document.getElementById('btnWdSend').disabled = true;
+  document.getElementById('btnBuy').disabled = true;
+  document.getElementById('btnFinal').disabled = true;
+  document.getElementById('btnWithdraw').disabled = true;
+  document.getElementById('btn18Next').disabled = true;
+  const select = document.getElementById('wdNetworkSelect');
+  if (select) select.value = 'Bitcoin';
+  document.getElementById('wdNetworkFeedback').textContent = 'Pilih jaringan yang sesuai dengan asset. Kalau salah, tombol kirim tetap mati.';
+  document.getElementById('wdChosenNetwork').textContent = 'Pilih jaringan';
+  goScreen(1);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  initQuiz6();
+
+  // Watch for screen transitions to update data
+  const observer = new MutationObserver(() => {
+    const active = document.querySelector('.screen.active');
+    if (!active) return;
+    const id = active.id;
+    updateAssetScreens();
+    if (id === 's5') updateScreen5();
+    if (id === 's6') initQuiz6();
+    if (id === 's8') enterScreen8();
+    if (id === 's9') enterScreen9();
+    if (id === 's12') enterScreen12();
+    if (id === 's21') {
+      if (state.withdrawChoice) {
+        document.getElementById('withdrawDetail').style.display = 'block';
+        document.getElementById('wdChecklist').style.display = 'block';
+      }
+    }
+    if (id === 's22') updateScreen22();
+  });
+  observer.observe(document.getElementById('screenContainer'), {subtree:true, attributes:true, attributeFilter:['class']});
+});
+</script>
+</body>
+</html>
